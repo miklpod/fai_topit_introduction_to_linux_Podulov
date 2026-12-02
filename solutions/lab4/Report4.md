@@ -554,8 +554,11 @@ sudo vgreduce --removemissing gr03
   /dev/sdg1  gr03 lvm2 a--  <2.00g 1016.00m
   /dev/sdh1  gr01 lvm2 a--  <2.00g       0 
   /dev/sdi1  gr01 lvm2 a--  <2.00g       0 
+  
   VG   #PV #LV #SN Attr   VSize VFree
   gr03   2   1   0 wz--n- 3.99g 1.98g
+  
+  "sudo lvs -a -o name,copy_percent,devices gr03"
   LV                   Cpy%Sync Devices                                    
   lv_mirror            100.00   lv_mirror_rimage_0(0),lv_mirror_rimage_1(0)
   [lv_mirror_rimage_0]          /dev/sdf1(1)                               
@@ -563,3 +566,35 @@ sudo vgreduce --removemissing gr03
   [lv_mirror_rmeta_0]           /dev/sdf1(0)                               
   [lv_mirror_rmeta_1]           /dev/sdg1(0)   
 ```
+
+#### Сценарий Б. Резервная копия активно изменяемых данных
+
+Я запустил непрерывную запись в файл на lv_linear раз в три секунды и создал снапшот тома lv_linear
+командой `sudo lvcreate -s -n snap1 -L 1G /dev/gr01/lv_linear`. Затем я смонтировал снапшот в режиме read only в /mnt/snap: `sudo mkdir -p /mnt/snap` +
+`sudo mount -o ro /dev/gr01/snap1 /mnt/snap`
+```
+"Состояние снапшота (lvs gr01)"
+  LV        VG   Attr       LSize Pool Origin    Data%  Meta%  Move Log Cpy%Sync Convert
+  lv_linear gr01 owi-aos--- 4.00g                                                       
+  snap1     gr01 swi-aos--- 1.00g      lv_linear 0.05                                   
+"Количество строк (wc -l)"
+  16 /mnt/snap/live.txt
+ 103 /mnt/vol1/live.txt
+ 119 total
+"Разница между снапшотом и оригиналом (diff -u)"
+--- /mnt/snap/live.txt	2026-12-02 18:30:42.242426217 +0300
++++ /mnt/vol1/live.txt	2026-12-02 18:35:05.510060754 +0300
+@@ -14,3 +14,90 @@
+ Wed Dec  2 06:30:36 PM MSK 2026
+ Wed Dec  2 06:30:39 PM MSK 2026
+ . . .
+```
+После завершения работы снапшот отмонтирован и удален:
+```bash
+sudo umount /mnt/snap
+sudo lvremove -y /dev/gr01/snap1
+```
+
+## **Доработка скрипта инвентаризации**
+
+### **Часть 7. Описание дисковой подсистемы в скрипте инвентаризации**

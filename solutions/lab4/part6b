@@ -1,0 +1,102 @@
+=== Состояние снапшота (lvs gr01) ===
+  LV        VG   Attr       LSize Pool Origin    Data%  Meta%  Move Log Cpy%Sync Convert
+  lv_linear gr01 owi-aos--- 4.00g                                                       
+  snap1     gr01 swi-aos--- 1.00g      lv_linear 0.05                                   
+=== Количество строк (wc -l) ===
+  16 /mnt/snap/live.txt
+ 103 /mnt/vol1/live.txt
+ 119 total
+=== Разница между снапшотом и оригиналом (diff -u) ===
+--- /mnt/snap/live.txt	2026-12-02 18:30:42.242426217 +0300
++++ /mnt/vol1/live.txt	2026-12-02 18:35:05.510060754 +0300
+@@ -14,3 +14,90 @@
+ Wed Dec  2 06:30:36 PM MSK 2026
+ Wed Dec  2 06:30:39 PM MSK 2026
+ Wed Dec  2 06:30:42 PM MSK 2026
++Wed Dec  2 06:30:45 PM MSK 2026
++Wed Dec  2 06:30:48 PM MSK 2026
++Wed Dec  2 06:30:51 PM MSK 2026
++Wed Dec  2 06:30:54 PM MSK 2026
++Wed Dec  2 06:30:57 PM MSK 2026
++Wed Dec  2 06:31:00 PM MSK 2026
++Wed Dec  2 06:31:03 PM MSK 2026
++Wed Dec  2 06:31:06 PM MSK 2026
++Wed Dec  2 06:31:09 PM MSK 2026
++Wed Dec  2 06:31:12 PM MSK 2026
++Wed Dec  2 06:31:15 PM MSK 2026
++Wed Dec  2 06:31:18 PM MSK 2026
++Wed Dec  2 06:31:21 PM MSK 2026
++Wed Dec  2 06:31:24 PM MSK 2026
++Wed Dec  2 06:31:27 PM MSK 2026
++Wed Dec  2 06:31:30 PM MSK 2026
++Wed Dec  2 06:31:33 PM MSK 2026
++Wed Dec  2 06:31:36 PM MSK 2026
++Wed Dec  2 06:31:39 PM MSK 2026
++Wed Dec  2 06:31:42 PM MSK 2026
++Wed Dec  2 06:31:45 PM MSK 2026
++Wed Dec  2 06:31:48 PM MSK 2026
++Wed Dec  2 06:31:51 PM MSK 2026
++Wed Dec  2 06:31:54 PM MSK 2026
++Wed Dec  2 06:31:57 PM MSK 2026
++Wed Dec  2 06:32:00 PM MSK 2026
++Wed Dec  2 06:32:04 PM MSK 2026
++Wed Dec  2 06:32:07 PM MSK 2026
++Wed Dec  2 06:32:10 PM MSK 2026
++Wed Dec  2 06:32:13 PM MSK 2026
++Wed Dec  2 06:32:16 PM MSK 2026
++Wed Dec  2 06:32:19 PM MSK 2026
++Wed Dec  2 06:32:22 PM MSK 2026
++Wed Dec  2 06:32:25 PM MSK 2026
++Wed Dec  2 06:32:28 PM MSK 2026
++Wed Dec  2 06:32:31 PM MSK 2026
++Wed Dec  2 06:32:34 PM MSK 2026
++Wed Dec  2 06:32:37 PM MSK 2026
++Wed Dec  2 06:32:40 PM MSK 2026
++Wed Dec  2 06:32:43 PM MSK 2026
++Wed Dec  2 06:32:46 PM MSK 2026
++Wed Dec  2 06:32:49 PM MSK 2026
++Wed Dec  2 06:32:52 PM MSK 2026
++Wed Dec  2 06:32:55 PM MSK 2026
++Wed Dec  2 06:32:58 PM MSK 2026
++Wed Dec  2 06:33:01 PM MSK 2026
++Wed Dec  2 06:33:04 PM MSK 2026
++Wed Dec  2 06:33:07 PM MSK 2026
++Wed Dec  2 06:33:10 PM MSK 2026
++Wed Dec  2 06:33:13 PM MSK 2026
++Wed Dec  2 06:33:16 PM MSK 2026
++Wed Dec  2 06:33:19 PM MSK 2026
++Wed Dec  2 06:33:22 PM MSK 2026
++Wed Dec  2 06:33:25 PM MSK 2026
++Wed Dec  2 06:33:28 PM MSK 2026
++Wed Dec  2 06:33:31 PM MSK 2026
++Wed Dec  2 06:33:34 PM MSK 2026
++Wed Dec  2 06:33:37 PM MSK 2026
++Wed Dec  2 06:33:40 PM MSK 2026
++Wed Dec  2 06:33:43 PM MSK 2026
++Wed Dec  2 06:33:46 PM MSK 2026
++Wed Dec  2 06:33:49 PM MSK 2026
++Wed Dec  2 06:33:52 PM MSK 2026
++Wed Dec  2 06:33:55 PM MSK 2026
++Wed Dec  2 06:33:59 PM MSK 2026
++Wed Dec  2 06:34:02 PM MSK 2026
++Wed Dec  2 06:34:05 PM MSK 2026
++Wed Dec  2 06:34:08 PM MSK 2026
++Wed Dec  2 06:34:11 PM MSK 2026
++Wed Dec  2 06:34:14 PM MSK 2026
++Wed Dec  2 06:34:17 PM MSK 2026
++Wed Dec  2 06:34:20 PM MSK 2026
++Wed Dec  2 06:34:23 PM MSK 2026
++Wed Dec  2 06:34:26 PM MSK 2026
++Wed Dec  2 06:34:29 PM MSK 2026
++Wed Dec  2 06:34:32 PM MSK 2026
++Wed Dec  2 06:34:35 PM MSK 2026
++Wed Dec  2 06:34:38 PM MSK 2026
++Wed Dec  2 06:34:41 PM MSK 2026
++Wed Dec  2 06:34:44 PM MSK 2026
++Wed Dec  2 06:34:47 PM MSK 2026
++Wed Dec  2 06:34:50 PM MSK 2026
++Wed Dec  2 06:34:53 PM MSK 2026
++Wed Dec  2 06:34:56 PM MSK 2026
++Wed Dec  2 06:34:59 PM MSK 2026
++Wed Dec  2 06:35:02 PM MSK 2026
++Wed Dec  2 06:35:05 PM MSK 2026
