@@ -10,11 +10,15 @@
 
 **Проверил:** Береснев А.Д.
 
+<div align="center">
+
+# Артефакты
+</div>
 
 ### **Часть 1. Подключение диска и монтирование файловой системы**
 
 Сделал снапшот виртуальной работы перед началом работы, затем добавил новый диск на 2 Гб,
-создал таблицу GPT, отформатировал в ext4, cмонтировал в /mnt/disk1.
+создал таблицу GPT, [отформатировал](https://github.com/miklpod/fai_topit_introduction_to_linux_Podulov/blob/7578ce477b841fa3083b63b425d72cbe5477a2a4/solutions/lab4/part1) в ext4, cмонтировал в /mnt/disk1.
 ```text
 'lsblk после добавления диска'
 NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
@@ -131,6 +135,10 @@ Block count:              262144
 Reserved block count:     2621
 Free blocks:              249125
 Block size:               4096
+
+/dev/sdb1       974M  284K  947M   1% /mnt/disk1 (available выросло)
 ```
 
 ### **Часть 3. Изменение размера раздела и файловой системы**
+
+После сохранения данных о диске я размонтировал ФС нового диска с помощью umount,
