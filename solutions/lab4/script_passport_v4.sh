@@ -194,6 +194,8 @@ done < /etc/fstab
 {
 if ! command -v pvs >/dev/null 2>&1 || ! command -v vgs >/dev/null 2>&1 || ! command -v lvs >/dev/null 2>&1; then
     echo "LVM не используется"
+elif [[ -z "$(LC_ALL=C pvs --noheadings 2>/dev/null)" ]]; then
+    echo "LVM не используется"
 else
     echo "Физические тома (PV)"
     LC_ALL=C pvs --separator ' | ' -o pv_name,vg_name,pv_size,pv_free
