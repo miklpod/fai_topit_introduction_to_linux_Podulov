@@ -598,3 +598,22 @@ sudo lvremove -y /dev/gr01/snap1
 ## **Доработка скрипта инвентаризации**
 
 ### **Часть 7. Описание дисковой подсистемы в скрипте инвентаризации**
+
+Доработанный файл лежит в [script_passport_v4.sh](solutions/lab4/script_passport_v4.sh)
+
+3 примера работы: [с lvm](solutions/lab4/inventory_with_lvm.txt), [без lvm](solutions/lab4/inventory_without_lvm.txt) и под пользователем без прав:
+```text
+pmd-1@podmik:~$ ./script_passport_v4.sh
+ОШИБКА: Скрипт должен быть запущен от имени root
+```
+без LVM(единственное отличие):
+```
+=== LVM ===
+LVM не используется
+```
+
+<div align="center">
+
+# Ответы на вопросы
+</div>
+
