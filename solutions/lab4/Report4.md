@@ -422,4 +422,36 @@ Filesystem                  Size  Used Avail Use% Mounted on
 
 ### **Часть 5. Автоматическое монтирование**
 
-Я отредактировал /etc/fstab так, чтобы ФС на lv_linear, lv_stripe и lv_mirror монтировались при старте в /mnt/vol1, /mnt/vol2, /mnt/vol3.
+Я отредактировал /etc/fstab так, чтобы ФС на lv_linear, lv_stripe и lv_mirror монтировались при старте в /mnt/vol1, /mnt/vol2, /mnt/vol3 и проверил это без перезагрузки.
+
+```text
+# /etc/fstab: static file system information.
+#
+# Use 'blkid' to print the universally unique identifier for a
+# device; this may be used with UUID= as a more robust way to name devices
+# that works even if disks are added and removed. See fstab(5).
+#
+# systemd generates mount units based on this file, see systemd.mount(5).
+# Please run 'systemctl daemon-reload' after making changes here.
+#
+# <file system> <mount point>   <type>  <options>       <dump>  <pass>
+# / was on /dev/sda1 during installation
+UUID=62757d8d-f6b1-4d29-8dd6-dee8acd4621e /               ext4    errors=remount-ro 0       1
+# swap was on /dev/sda5 during installation
+UUID=e2af9216-16a6-4ca7-8c8a-836e5b1d23c5 none            swap    sw              0       0
+/dev/sr0        /media/cdrom0   udf,iso9660 user,noauto     0       0
+
+# Практическая работа №4: логические тома LVM
+/dev/mapper/gr01-lv_linear  /mnt/vol1  ext4  defaults,nofail  0  2
+/dev/mapper/gr02-lv_stripe  /mnt/vol2  ext4  defaults,nofail  0  2
+/dev/mapper/gr03-lv_mirror  /mnt/vol3  ext4  defaults,nofail  0  2
+```
+```bash
+findmnt | grep /mnt/vol
+```
+```text
+├─/mnt/vol1                                   /dev/mapper/gr01-lv_linear ext4        rw,relatime
+├─/mnt/vol2                                   /dev/mapper/gr02-lv_stripe ext4        rw,relatime,stripe=32
+└─/mnt/vol3                                   /dev/mapper/gr03-lv_mirror ext4        rw,relatime
+```
+
