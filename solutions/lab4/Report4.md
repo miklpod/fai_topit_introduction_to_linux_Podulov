@@ -18,7 +18,7 @@
 ### **Часть 1. Подключение диска и монтирование файловой системы**
 
 Сделал снапшот виртуальной работы перед началом работы, затем добавил новый диск на 2 Гб,
-создал таблицу GPT, [отформатировал](https://github.com/miklpod/fai_topit_introduction_to_linux_Podulov/blob/7578ce477b841fa3083b63b425d72cbe5477a2a4/solutions/lab4/part1) в ext4, cмонтировал в /mnt/disk1.
+создал таблицу GPT, отформатировал в ext4, cмонтировал в /mnt/disk1.
 ```text
 'lsblk после добавления диска'
 NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
@@ -142,3 +142,284 @@ Block size:               4096
 ### **Часть 3. Изменение размера раздела и файловой системы**
 
 После сохранения данных о диске я размонтировал ФС нового диска с помощью umount,
+затем удалил раздел и создал заново с тем же начальным сектором и до конца диска.
+После этого я увеличил ФС до максимально доступного размера(2 Гб), смонтировал обратно в /mnt/disk1 и убедился, что тестовый файл сохранился.
+
+```text
+"ДО расширения: df -h"
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdb1       974M  284K  947M   1% /mnt/disk1
+
+"ДО расширения: fdisk -l /dev/sdb"
+Disk /dev/sdb: 2 GiB, 2147483648 bytes, 4194304 sectors
+Disk model: VBOX HARDDISK   
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 9C68B967-E085-405D-8468-49A0C20E54B4
+
+Device     Start     End Sectors Size Type
+/dev/sdb1   2048 2099199 2097152   1G Linux filesystem
+
+"ПОСЛЕ расширения раздела: fdisk -l /dev/sdb"
+Disk /dev/sdb: 2 GiB, 2147483648 bytes, 4194304 sectors
+Disk model: VBOX HARDDISK   
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 9C68B967-E085-405D-8468-49A0C20E54B4
+
+Device     Start     End Sectors Size Type
+/dev/sdb1   2048 4192255 4190208   2G Linux filesystem
+
+"resize2fs /dev/sdb1"
+Resizing the filesystem on /dev/sdb1 to 523776 (4k) blocks.
+The filesystem on /dev/sdb1 is now 523776 (4k) blocks long.
+
+"ПОСЛЕ расширения раздела: df -h"
+/dev/sdb1       2.0G  284K  1.9G   1% /mnt/disk1
+
+
+"ПОСЛЕ расширения раздела: fdisk -l /dev/sdb"
+Disk /dev/sdb: 2 GiB, 2147483648 bytes, 4194304 sectors
+Disk model: VBOX HARDDISK   
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 9C68B967-E085-405D-8468-49A0C20E54B4
+
+Device     Start     End Sectors Size Type
+/dev/sdb1   2048 4192255 4190208   2G Linux filesystem
+```
+
+### **Часть 4. Логические тома LVM**
+
+По заданию я добавил 7 дисков с типом Linux LVM и инициализировал их разделы как физические тома.
+После этого я распределил 6 дисков по 2 в 3 группы с линейным, чередующимся и зеркальным томами.
+Затем я на ходу без umount добавил седьмой диск в первую группу и увеличил размер ФС в этой группе на 1 Гб командой `lvextend -r -L +1G /dev/gr01/lv_linear`.
+
+```text
+"lsblk"
+NAME                        MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sda                           8:0    0   20G  0 disk 
+├─sda1                        8:1    0 18.9G  0 part /
+├─sda2                        8:2    0    1K  0 part 
+└─sda5                        8:5    0  1.1G  0 part [SWAP]
+sdb                           8:16   0    2G  0 disk 
+└─sdb1                        8:17   0    2G  0 part 
+sdc                           8:32   0    2G  0 disk 
+└─sdc1                        8:33   0    2G  0 part 
+  └─gr01-lv_linear          254:0    0    3G  0 lvm  /mnt/vol1
+sdd                           8:48   0    2G  0 disk 
+└─sdd1                        8:49   0    2G  0 part 
+  └─gr01-lv_linear          254:0    0    3G  0 lvm  /mnt/vol1
+sde                           8:64   0    2G  0 disk 
+└─sde1                        8:65   0    2G  0 part 
+sdf                           8:80   0    2G  0 disk 
+└─sdf1                        8:81   0    2G  0 part 
+  └─gr02-lv_stripe          254:1    0    4G  0 lvm  /mnt/vol2
+sdg                           8:96   0    2G  0 disk 
+└─sdg1                        8:97   0    2G  0 part 
+  └─gr02-lv_stripe          254:1    0    4G  0 lvm  /mnt/vol2
+sdh                           8:112  0    2G  0 disk 
+└─sdh1                        8:113  0    2G  0 part 
+  ├─gr03-lv_mirror_rmeta_0  254:2    0    4M  0 lvm  
+  │ └─gr03-lv_mirror        254:6    0    1G  0 lvm  /mnt/vol3
+  └─gr03-lv_mirror_rimage_0 254:3    0    1G  0 lvm  
+    └─gr03-lv_mirror        254:6    0    1G  0 lvm  /mnt/vol3
+sdi                           8:128  0    2G  0 disk 
+└─sdi1                        8:129  0    2G  0 part 
+  ├─gr03-lv_mirror_rmeta_1  254:4    0    4M  0 lvm  
+  │ └─gr03-lv_mirror        254:6    0    1G  0 lvm  /mnt/vol3
+  └─gr03-lv_mirror_rimage_1 254:5    0    1G  0 lvm  
+    └─gr03-lv_mirror        254:6    0    1G  0 lvm  /mnt/vol3
+sr0                          11:0    1 50.6M  1 rom  
+
+"vgs"
+  VG   #PV #LV #SN Attr   VSize VFree   
+  gr01   2   1   0 wz--n- 3.99g 1016.00m
+  gr02   2   1   0 wz--n- 3.99g       0 
+  gr03   2   1   0 wz--n- 3.99g    1.98g
+
+"vgdisplay"
+  --- Volume group ---
+  VG Name               gr01
+  System ID             
+  Format                lvm2
+  Metadata Areas        2
+  Metadata Sequence No  2
+  VG Access             read/write
+  VG Status             resizable
+  MAX LV                0
+  Cur LV                1
+  Open LV               1
+  Max PV                0
+  Cur PV                2
+  Act PV                2
+  VG Size               3.99 GiB
+  PE Size               4.00 MiB
+  Total PE              1022
+  Alloc PE / Size       768 / 3.00 GiB
+  Free  PE / Size       254 / 1016.00 MiB
+  VG UUID               8WUdHO-1ldu-fnyb-6hrk-IByr-28HC-JgMHA9
+   
+  --- Volume group ---
+  VG Name               gr02
+  System ID             
+  Format                lvm2
+  Metadata Areas        2
+  Metadata Sequence No  2
+  VG Access             read/write
+  VG Status             resizable
+  MAX LV                0
+  Cur LV                1
+  Open LV               1
+  Max PV                0
+  Cur PV                2
+  Act PV                2
+  VG Size               3.99 GiB
+  PE Size               4.00 MiB
+  Total PE              1022
+  Alloc PE / Size       1022 / 3.99 GiB
+  Free  PE / Size       0 / 0   
+  VG UUID               xZ92Xi-x4L1-f7z6-Hdvd-OzvG-l2id-fZVbDv
+   
+  --- Volume group ---
+  VG Name               gr03
+  System ID             
+  Format                lvm2
+  Metadata Areas        2
+  Metadata Sequence No  3
+  VG Access             read/write
+  VG Status             resizable
+  MAX LV                0
+  Cur LV                1
+  Open LV               1
+  Max PV                0
+  Cur PV                2
+  Act PV                2
+  VG Size               3.99 GiB
+  PE Size               4.00 MiB
+  Total PE              1022
+  Alloc PE / Size       514 / <2.01 GiB
+  Free  PE / Size       508 / 1.98 GiB
+  VG UUID               Q214Tx-z57n-zIFh-gZjv-9bX8-6mTk-6n9yy2
+   
+"lvs"
+  LV                   VG   Attr       LSize Cpy%Sync Devices                                    
+  lv_linear            gr01 -wi-ao---- 3.00g          /dev/sdc1(0)                               
+  lv_linear            gr01 -wi-ao---- 3.00g          /dev/sdd1(0)                               
+  lv_stripe            gr02 -wi-ao---- 3.99g          /dev/sdf1(0),/dev/sdg1(0)                  
+  lv_mirror            gr03 rwi-aor--- 1.00g 100.00   lv_mirror_rimage_0(0),lv_mirror_rimage_1(0)
+  [lv_mirror_rimage_0] gr03 iwi-aor--- 1.00g          /dev/sdh1(1)                               
+  [lv_mirror_rimage_1] gr03 iwi-aor--- 1.00g          /dev/sdi1(1)                               
+  [lv_mirror_rmeta_0]  gr03 ewi-aor--- 4.00m          /dev/sdh1(0)                               
+  [lv_mirror_rmeta_1]  gr03 ewi-aor--- 4.00m          /dev/sdi1(0)    
+                           
+"lvdisplay"
+  --- Logical volume ---
+  LV Path                /dev/gr02/lv_stripe
+  LV Name                lv_stripe
+  VG Name                gr02
+  LV UUID                9o1DTb-26Ou-TaUT-1Q9b-vRlY-ocV5-53UrSL
+  LV Write Access        read/write
+  LV Creation host, time podmik, 2026-12-02 14:34:07 +0300
+  LV Status              available
+  # open                 1
+  LV Size                3.99 GiB
+  Current LE             1022
+  Segments               1
+  Allocation             inherit
+  Read ahead sectors     auto
+  - currently set to     512
+  Block device           254:1
+   
+  --- Logical volume ---
+  LV Path                /dev/gr01/lv_linear
+  LV Name                lv_linear
+  VG Name                gr01
+  LV UUID                vuzMX1-t4CT-60vb-A6KX-DigT-vv9p-68DUhF
+  LV Write Access        read/write
+  LV Creation host, time podmik, 2026-12-02 14:28:32 +0300
+  LV Status              available
+  # open                 1
+  LV Size                3.00 GiB
+  Current LE             768
+  Segments               2
+  Allocation             inherit
+  Read ahead sectors     auto
+  - currently set to     256
+  Block device           254:0
+   
+  --- Logical volume ---
+  LV Path                /dev/gr03/lv_mirror
+  LV Name                lv_mirror
+  VG Name                gr03
+  LV UUID                oi30Ga-7CF3-QYEX-X3xb-SsM4-axyH-0xKurF
+  LV Write Access        read/write
+  LV Creation host, time podmik, 2026-12-02 14:38:22 +0300
+  LV Status              available
+  # open                 1
+  LV Size                1.00 GiB
+  Current LE             256
+  Mirrored volumes       2
+  Segments               1
+  Allocation             inherit
+  Read ahead sectors     auto
+  - currently set to     256
+  Block device           254:6
+   
+"df -hT"
+Filesystem                 Type  Size  Used Avail Use% Mounted on
+/dev/mapper/gr01-lv_linear ext4  2.9G  792K  2.8G   1% /mnt/vol1
+/dev/mapper/gr02-lv_stripe ext4  3.9G  1.1M  3.7G   1% /mnt/vol2
+/dev/mapper/gr03-lv_mirror ext4  974M  280K  906M   1% /mnt/vol3
+
+"ДО расширения lv_linear"
+NAME               MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+sdc                  8:32   0   2G  0 disk
+└─sdc1               8:33   0   2G  0 part
+  └─gr01-lv_linear 254:0    0   3G  0 lvm  /mnt/vol1
+sdd                  8:48   0   2G  0 disk
+└─sdd1               8:49   0   2G  0 part
+  └─gr01-lv_linear 254:0    0   3G  0 lvm  /mnt/vol1
+sde                  8:64   0   2G  0 disk
+└─sde1               8:65   0   2G  0 part
+
+  VG   #PV #LV #SN Attr   VSize VFree
+  gr01   2   1   0 wz--n- 3.99g 1016.00m
+
+  LV        VG   Attr       LSize Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert
+  lv_linear gr01 -wi-ao---- 3.00g
+
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/gr01-lv_linear  2.9G  792K  2.8G   1% /mnt/vol1
+
+ "ПОСЛЕ расширения lv_linear"
+NAME               MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+sdc                  8:32   0   2G  0 disk
+└─sdc1               8:33   0   2G  0 part
+  └─gr01-lv_linear 254:0    0   4G  0 lvm  /mnt/vol1
+sdd                  8:48   0   2G  0 disk
+└─sdd1               8:49   0   2G  0 part
+  └─gr01-lv_linear 254:0    0   4G  0 lvm  /mnt/vol1
+sde                  8:64   0   2G  0 disk
+└─sde1               8:65   0   2G  0 part
+  └─gr01-lv_linear 254:0    0   4G  0 lvm  /mnt/vol1
+
+  VG   #PV #LV #SN Attr   VSize  VFree
+  gr01   3   1   0 wz--n- <5.99g <1.99g
+
+  LV        VG   Attr       LSize Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert
+  lv_linear gr01 -wi-ao---- 4.00g
+  
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/gr01-lv_linear  3.9G  792K  3.7G   1% /mnt/vol1
+```
+
+### **Часть 5. Автоматическое монтирование**
+
+Я отредактировал /etc/fstab так, чтобы ФС на lv_linear, lv_stripe и lv_mirror монтировались при старте в /mnt/vol1, /mnt/vol2, /mnt/vol3.

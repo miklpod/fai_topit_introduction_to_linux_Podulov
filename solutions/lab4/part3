@@ -1,0 +1,48 @@
+"ДО расширения: df -h"
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdb1       974M  284K  947M   1% /mnt/disk1
+
+"ДО расширения: fdisk -l /dev/sdb"
+Disk /dev/sdb: 2 GiB, 2147483648 bytes, 4194304 sectors
+Disk model: VBOX HARDDISK
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 9C68B967-E085-405D-8468-49A0C20E54B4
+
+Device     Start     End Sectors Size Type
+/dev/sdb1   2048 2099199 2097152   1G Linux filesystem
+
+"ПОСЛЕ расширения раздела: fdisk -l /dev/sdb"
+Disk /dev/sdb: 2 GiB, 2147483648 bytes, 4194304 sectors
+Disk model: VBOX HARDDISK
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 9C68B967-E085-405D-8468-49A0C20E54B4
+
+Device     Start     End Sectors Size Type
+/dev/sdb1   2048 4192255 4190208   2G Linux filesystem
+
+"resize2fs /dev/sdb1 | tee -a ~/part3.txt"
+Resizing the filesystem on /dev/sdb1 to 523776 (4k) blocks.
+The filesystem on /dev/sdb1 is now 523776 (4k) blocks long.
+
+"ПОСЛЕ расширения раздела: df -h"
+/dev/sdb1       2.0G  284K  1.9G   1% /mnt/disk1
+
+
+"ПОСЛЕ расширения раздела: fdisk -l /dev/sdb"
+Disk /dev/sdb: 2 GiB, 2147483648 bytes, 4194304 sectors
+Disk model: VBOX HARDDISK
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: 9C68B967-E085-405D-8468-49A0C20E54B4
+
+Device     Start     End Sectors Size Type
+/dev/sdb1   2048 4192255 4190208   2G Linux filesystem
+
