@@ -447,7 +447,7 @@ UUID=e2af9216-16a6-4ca7-8c8a-836e5b1d23c5 none            swap    sw            
 /dev/mapper/gr03-lv_mirror  /mnt/vol3  ext4  defaults,nofail  0  2
 ```
 ```bash
-findmnt | grep /mnt/vol
+findmnt | grep /mnt/vol 
 ```
 ```text
 ├─/mnt/vol1                                   /dev/mapper/gr01-lv_linear ext4        rw,relatime
@@ -455,3 +455,111 @@ findmnt | grep /mnt/vol
 └─/mnt/vol3                                   /dev/mapper/gr03-lv_mirror ext4        rw,relatime
 ```
 
+### **Часть 6. Отказоустойчивость и снапшоты**
+
+#### Сценарий А. Авария диска в зеркале
+
+Я создал тестовый файл на /mnt/vol3 и сделал снапшот VM. Так как диски у меня были подключены в случайном порядке,
+то мне пришлось искать диск, который входит в VG gr03, по порту SATA через сопоставление команд `sudo pvs` и
+`lsblk -S -o NAME,HCTL,SERIAL`. HCTL показал порт, к которому подключен диск, и я сравнил его с дисками в настройках VirtualBox.
+В gr03 у меня входили sdh1 и sdi1, их порты 9 и 10. Но из-за IDE контроллера нумерация портов сдвинута на +2, поэтому этим дискам соответствуют
+порты SATA 7 и 8(у меня это диски d3 и d4). Для этого задания я буду удалять диск d4.vdi = sdi.
+```text
+  PV         VG   Fmt  Attr PSize  PFree
+  /dev/sdc1  gr01 lvm2 a--  <2.00g       0
+  /dev/sdd1  gr01 lvm2 a--  <2.00g       0
+  /dev/sde1  gr01 lvm2 a--  <2.00g   <1.99g
+  /dev/sdf1  gr02 lvm2 a--  <2.00g       0
+  /dev/sdg1  gr02 lvm2 a--  <2.00g       0
+  /dev/sdh1  gr03 lvm2 a--  <2.00g 1016.00m
+  /dev/sdi1  gr03 lvm2 a--  <2.00g 1016.00m
+NAME HCTL       SERIAL
+sda  2:0:0:0    VBe1046762-89f84a82
+sdb  3:0:0:0    VB8ed76c5b-c957e6ce
+sdc  4:0:0:0    VBb3eaa07b-1541f590
+sdd  5:0:0:0    VB0eed03ef-0578d4f2
+sde  6:0:0:0    VBbcbd219c-ba96cf10
+sdf  7:0:0:0    VB11b88882-1745acd6
+sdg  8:0:0:0    VB671b9e6b-d56592ab
+sdh  9:0:0:0    VB645ebee5-ba8dad5f
+sdi  10:0:0:0   VB2595daa5-04c2a4d7
+sr0  0:0:0:0    VB0-01f003f6
+```
+После удаления диска:
+```text
+"sudo journalctl -b | grep gr03"
+Dec 02 17:44:55 podmik systemd[1]: Expecting device dev-mapper-gr03\x2dlv_mirror.device - /dev/mapper/gr03-lv_mirror...
+Dec 02 17:44:55 podmik lvm[330]:   WARNING: VG gr03 is missing PV RnDxua-6cuY-iKzj-zF2g-KBrR-QShH-9LcheK (last written to /dev/sdh1).
+Dec 02 17:45:02 podmik lvm[467]: PV /dev/sdf1 online, VG gr03 incomplete (need 1).
+Dec 02 17:46:26 podmik systemd[1]: dev-mapper-gr03\x2dlv_mirror.device: Job dev-mapper-gr03\x2dlv_mirror.device/start timed out.
+Dec 02 17:46:26 podmik systemd[1]: Timed out waiting for device dev-mapper-gr03\x2dlv_mirror.device - /dev/mapper/gr03-lv_mirror.
+Dec 02 17:46:26 podmik systemd[1]: Dependency failed for systemd-fsck@dev-mapper-gr03\x2dlv_mirror.service - File System Check on /dev/mapper/gr03-lv_mirror.
+Dec 02 17:46:26 podmik systemd[1]: systemd-fsck@dev-mapper-gr03\x2dlv_mirror.service: Job systemd-fsck@dev-mapper-gr03\x2dlv_mirror.service/start failed with result 'dependency'.
+Dec 02 17:46:26 podmik systemd[1]: dev-mapper-gr03\x2dlv_mirror.device: Job dev-mapper-gr03\x2dlv_mirror.device/start failed with result 'timeout'.
+
+"dmesg"
+[    5.226754] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@lists.linux.dev
+[    8.125035] systemd[1]: Expecting device dev-mapper-gr03\x2dlv_mirror.device - /dev/mapper/gr03-lv_mirror...
+[    8.125458] systemd[1]: Listening on dm-event.socket - Device-mapper event daemon FIFOs.
+[   14.519757] EXT4-fs (dm-1): mounted filesystem 126a348f-64d6-4dce-90d4-098891caa616 r/w with ordered data mode. Quota mode: none.
+[   14.991617] EXT4-fs (dm-0): mounted filesystem 32dcdfa6-0730-4a66-86db-c32384a9418e r/w with ordered data mode. Quota mode: none.
+"pvs"
+  PV         VG   Fmt  Attr PSize  PFree   
+  /dev/sdc1  gr01 lvm2 a--  <2.00g   <1.99g
+  /dev/sdd1  gr02 lvm2 a--  <2.00g       0 
+  /dev/sde1  gr02 lvm2 a--  <2.00g       0 
+  /dev/sdf1  gr03 lvm2 a--  <2.00g 1016.00m
+  /dev/sdh1  gr01 lvm2 a--  <2.00g       0 
+  /dev/sdi1  gr01 lvm2 a--  <2.00g       0 
+  [unknown]  gr03 lvm2 a-m  <2.00g 1016.00m
+"vgs"
+  VG   #PV #LV #SN Attr   VSize  VFree 
+  gr01   3   1   0 wz--n- <5.99g <1.99g
+  gr02   2   1   0 wz--n-  3.99g     0 
+  gr03   2   1   0 wz-pn-  3.99g  1.98g
+"lvs -a -o+devices"
+  LV                   VG   Attr       LSize Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert Devices                                    
+  lv_mirror            gr03 rwi---r-p- 1.00g                                                     lv_mirror_rimage_0(0),lv_mirror_rimage_1(0)
+  [lv_mirror_rimage_0] gr03 Iwi---r--- 1.00g                                                     /dev/sdf1(1)                               
+  [lv_mirror_rimage_1] gr03 Iwi---r-p- 1.00g                                                     [unknown](1)                               
+  [lv_mirror_rmeta_0]  gr03 ewi---r--- 4.00m                                                     /dev/sdf1(0)                               
+  [lv_mirror_rmeta_1]  gr03 ewi---r-p- 4.00m                                                     [unknown](0)                               
+```
+```text
+sudo vgchange -ay --activationmode degraded gr03
+  WARNING: Couldn't find device with uuid RnDxua-6cuY-iKzj-zF2g-KBrR-QShH-9LcheK.
+  WARNING: VG gr03 is missing PV RnDxua-6cuY-iKzj-zF2g-KBrR-QShH-9LcheK (last written to /dev/sdh1).
+  1 logical volume(s) in volume group "gr03" now active
+
+sudo mount /dev/gr03/lv_mirror /mnt/vol3
+
+pmd-1@podmik:~$ cat /mnt/vol3/secret.txt
+I love Linux!!!
+```
+Видим, что данные даже после удаления одного из двух дисков сохранились. Затем я добавил новый диск и
+подключил его к gr03, восстановив зеркало.
+```bash
+sudo pvcreate /dev/sdg1
+sudo vgextend gr03 /dev/sdg1
+sudo lvconvert --repair gr03/lv_mirror
+sudo vgreduce --removemissing gr03
+```
+```text
+ПОСЛЕ восстановления зеркала:
+  PV         VG   Fmt  Attr PSize  PFree   
+  /dev/sdc1  gr01 lvm2 a--  <2.00g   <1.99g
+  /dev/sdd1  gr02 lvm2 a--  <2.00g       0 
+  /dev/sde1  gr02 lvm2 a--  <2.00g       0 
+  /dev/sdf1  gr03 lvm2 a--  <2.00g 1016.00m
+  /dev/sdg1  gr03 lvm2 a--  <2.00g 1016.00m
+  /dev/sdh1  gr01 lvm2 a--  <2.00g       0 
+  /dev/sdi1  gr01 lvm2 a--  <2.00g       0 
+  VG   #PV #LV #SN Attr   VSize VFree
+  gr03   2   1   0 wz--n- 3.99g 1.98g
+  LV                   Cpy%Sync Devices                                    
+  lv_mirror            100.00   lv_mirror_rimage_0(0),lv_mirror_rimage_1(0)
+  [lv_mirror_rimage_0]          /dev/sdf1(1)                               
+  [lv_mirror_rimage_1]          /dev/sdg1(1)                               
+  [lv_mirror_rmeta_0]           /dev/sdf1(0)                               
+  [lv_mirror_rmeta_1]           /dev/sdg1(0)   
+```
